@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luxury Real Estate | Quiet Luxury</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        /* CSS Variables - Minimalist Luxury Palette */
+        :root {
+            --gold: #C5A059;
+            --gold-hover: #b08d4a;
+            --dark: #1A1A1A;
+            --light: #FAFAFA;
+            --white: #FFFFFF;
+            --gray: #E0E0E0;
+            --gray-text: #666666;
+            --font-serif: 'Playfair Display', serif;
+            --font-sans: 'Inter', sans-serif;
+            --transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        /* Base Styles & Mobile-First Reset */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: var(--font-sans); color: var(--dark);
+            background-color: var(--light); line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+        h1, h2, h3, h4 { font-family: var(--font-serif); font-weight: 400; }
+        img { max-width: 100%; height: auto; display: block; }
+        a { text-decoration: none; color: inherit; transition: var(--transition); }
+        ul { list-style: none; }
+
+        /* Typography */
+        h1 { font-size: 2.5rem; line-height: 1.2; margin-bottom: 1rem; }
+        h2 { font-size: 2rem; margin-bottom: 1.5rem; text-align: center; }
+        .subtitle { font-size: 0.9rem; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); display: block; margin-bottom: 0.5rem; text-align: center; }
+
+        /* Layout & Containers */
+        .container { width: 90%; max-width: 1200px; margin: 0 auto; padding: 4rem 0; }
+
+        /* Navigation */
+        nav {
+            position: fixed; top: 0; width: 100%; background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px); z-index: 1000; padding: 1rem 5%;
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid var(--gray);
+        }
+        .logo { font-family: var(--font-serif); font-size: 1.5rem; font-weight: 500; letter-spacing: 1px; }
+        .nav-links { display: none; } /* Mobile hidden */
+        .hamburger { display: block; cursor: pointer; font-size: 1.5rem; }
+
+        /* Buttons */
+        .btn {
+            display: inline-block; padding: 0.8rem 2rem; font-family: var(--font-sans);
+            font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px;
+            cursor: pointer; border: 1px solid transparent; transition: var(--transition);
+        }
+        .btn-gold { background: var(--gold); color: var(--white); }
+        .btn-gold:hover { background: var(--gold-hover); }
+        .btn-outline { border-color: var(--dark); color: var(--dark); background: transparent; }
+        .btn-outline:hover { background: var(--dark); color: var(--white); }
+
+        /* Hero Section */
+        .hero {
+            height: 100vh; display: flex; align-items: center; padding: 0 5%;
+            background: linear-gradient(rgba(26,26,26,0.3), rgba(26,26,26,0.8)), url('https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=2000&q=80') center/cover;
+            color: var(--white); text-align: center; justify-content: center;
+        }
+        .hero-content { max-width: 800px; margin-top: 60px; }
+        .hero h1 { font-size: 3rem; margin-bottom: 1rem; }
+        .hero p { font-size: 1.1rem; margin-bottom: 2rem; font-weight: 300; }
+        .trust-stats { display: flex; justify-content: center; gap: 2rem; margin-top: 3rem; flex-wrap: wrap; }
+        .stat { text-align: center; }
+        .stat-num { font-family: var(--font-serif); font-size: 2rem; color: var(--gold); display: block; }
+        .stat-label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* Listings Grid */
+        .grid { display: grid; grid-template-columns: 1fr; gap: 2rem; }
+        .card { background: var(--white); cursor: pointer; transition: var(--transition); }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(0,0,0,0.05); }
+        .card-img { position: relative; overflow: hidden; aspect-ratio: 4/3; }
+        .card-img img { width: 100%; height: 100%; object-fit: cover; transition: var(--transition); }
+        .card:hover .card-img img { transform: scale(1.05); }
+        .card-price { position: absolute; bottom: 1rem; left: 1rem; background: var(--white); padding: 0.5rem 1rem; font-family: var(--font-serif); font-size: 1.2rem; }
+        .card-body { padding: 1.5rem; border: 1px solid var(--gray); border-top: none; }
+        .card-title { font-size: 1.2rem; margin-bottom: 0.5rem; }
+        .card-meta { font-size: 0.9rem; color: var(--gray-text); display: flex; gap: 1rem; margin-bottom: 1rem; }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8); backdrop-filter: blur(5px);
+            z-index: 2000; display: none; justify-content: center; align-items: center;
+            opacity: 0; transition: opacity 0.3s ease;
+        }
+        .modal-overlay.active { display: flex; opacity: 1; }
+        .modal-content {
+            background: var(--white); width: 95%; max-width: 1000px;
+            max-height: 90vh; overflow-y: auto; position: relative;
+            display: grid; grid-template-columns: 1fr;
+        }
+        .modal-close { position: absolute; top: 1rem; right: 1rem; font-size: 2rem; cursor: pointer; z-index: 10; color: var(--dark); background: var(--white); width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 50%; }
+        .modal-gallery { position: relative; aspect-ratio: 16/9; background: #000; }
+        .modal-gallery img { width: 100%; height: 100%; object-fit: cover; position: absolute; opacity: 0; transition: opacity 0.3s; }
+        .modal-gallery img.active { opacity: 1; }
+        .gallery-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 100%; display: flex; justify-content: space-between; padding: 0 1rem; }
+        .gallery-nav button { background: rgba(255,255,255,0.7); border: none; font-size: 1.5rem; padding: 0.5rem 1rem; cursor: pointer; }
+        .modal-info { padding: 2rem; }
+
+        /* Forms & Inputs */
+        .form-group { margin-bottom: 1.5rem; }
+        .form-control {
+            width: 100%; padding: 1rem; border: 1px solid var(--gray);
+            background: var(--light); font-family: var(--font-sans); font-size: 1rem;
+            transition: var(--transition);
+        }
+        .form-control:focus { outline: none; border-color: var(--gold); background: var(--white); }
+        textarea.form-control { min-height: 120px; resize: vertical; }
+
+        /* Drag & Drop Upload */
+        .upload-area {
+            border: 2px dashed var(--gray); padding: 3rem 1rem; text-align: center;
+            background: var(--light); cursor: pointer; transition: var(--transition);
+        }
+        .upload-area.dragover { border-color: var(--gold); background: rgba(197, 160, 89, 0.1); }
+        
+        /* Map */
+        #map { width: 100%; height: 400px; background: #eee; margin-top: 2rem; filter: grayscale(80%) contrast(1.2); }
+
+        /* Sticky CTA Mobile */
+        .sticky-cta {
+            position: fixed; bottom: 0; left: 0; width: 100%; background: var(--gold);
+            color: var(--white); text-align: center; padding: 1rem; z-index: 999;
+            font-family: var(--font-sans); text-transform: uppercase; letter-spacing: 1px;
+            display: block; box-shadow: 0 -5px 15px rgba(0,0,0,0.1);
+        }
+
+        /* Toast Notifications */
+        .toast {
+            position: fixed; bottom: -100px; right: 20px; background: var(--dark); color: var(--white);
+            padding: 1rem 2rem; transition: bottom 0.4s ease; z-index: 3000; font-size: 0.9rem;
+        }
+        .toast.show { bottom: 20px; }
+
+        /* Responsive */
+        @media (min-width: 768px) {
+            h1 { font-size: 4rem; }
+            .grid { grid-template-columns: repeat(2, 1fr); }
+            .nav-links { display: flex; gap: 2rem; }
+            .hamburger { display: none; }
+            .modal-content { grid-template-columns: 1.5fr 1fr; }
+            .sticky-cta { display: none; }
+        }
+        @media (min-width: 1024px) {
+            .grid { grid-template-columns: repeat(3, 1fr); }
+        }
+        
+        /* Loading Spinner */
+        .spinner { display: none; width: 20px; height: 20px; border: 2px solid #fff; border-top: 2px solid transparent; border-radius: 50%; animation: spin 1s linear infinite; vertical-align: middle; margin-left: 10px; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .loading .spinner { display: inline-block; }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation -->
+    <nav>
+        <div class="logo">LUXE REALTY</div>
+        <div class="hamburger">☰</div>
+        <ul class="nav-links">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#listings">Active Listings</a></li>
+            <li><a href="#map-section">Map</a></li>
+            <li><a href="#consultation">Consultation</a></li>
+            <li><a href="#upload">Upload Documents</a></li>
+        </ul>
+    </nav>
+
+    <!-- Hero -->
+    <section id="home" class="hero">
+        <div class="hero-content">
+            <span class="subtitle">Elevated Living</span>
+            <h1>Curating the World's Finest Properties</h1>
+            <p>Representing the most prestigious luxury real estate across the nation with unparalleled service and discretion.</p>
+            <a href="#listings" class="btn btn-gold">View Collection</a>
+            <div class="trust-stats">
+                <div class="stat"><span class="stat-num">$2B+</span><span class="stat-label">Sales Volume</span></div>
+                <div class="stat"><span class="stat-num">150+</span><span class="stat-label">Transactions</span></div>
+                <div class="stat"><span class="stat-num">12</span><span class="stat-label">Years Exp</span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Listings -->
+    <section id="listings" class="container">
+        <span class="subtitle">Exclusive Portfolio</span>
+        <h2>Active Listings</h2>
+        <div class="grid" id="listing-grid">
+            <!-- Populated via JS -->
+        </div>
+    </section>
+
+    <!-- Map Section -->
+    <section id="map-section" class="container">
+        <span class="subtitle">Location</span>
+        <h2>Explore Our Markets</h2>
+        <div id="map">
+            <!-- Google Maps iframe placeholder for mute luxury aesthetic -->
+            <iframe src="https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d13264426.699743716!2d-98.5795!3d39.8283!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e0!3m2!1sen!2sus!4v1710000000000!5m2!1sen!2sus" width="100%" height="400" style="border:0; filter: grayscale(100%) contrast(1.1) brightness(0.9);" allowfullscreen="" loading="lazy"></iframe>
+        </div>
+    </section>
+
+    <!-- Book Consultation -->
+    <section id="consultation" class="container" style="max-width: 600px;">
+        <span class="subtitle">Expert Guidance</span>
+        <h2>Book a Consultation</h2>
+        <form id="form-consultation">
+            <div class="form-group">
+                <input type="text" id="c-name" class="form-control" placeholder="Full Name" required>
+            </div>
+            <div class="form-group">
+                <input type="email" id="c-email" class="form-control" placeholder="Email Address" required>
+            </div>
+            <div class="form-group">
+                <input type="tel" id="c-phone" class="form-control" placeholder="Phone Number">
+            </div>
+            <div class="form-group">
+                <textarea id="c-notes" class="form-control" placeholder="How can we assist you?"></textarea>
+            </div>
+            <button type="submit" class="btn btn-gold" style="width: 100%;">Submit Request <span class="spinner"></span></button>
+        </form>
+    </section>
+
+    <!-- Upload Documents -->
+    <section id="upload" class="container" style="max-width: 600px;">
+        <span class="subtitle">Secure Portal</span>
+        <h2>Upload Documents</h2>
+        <p style="text-align:center; margin-bottom: 2rem; color: var(--gray-text);">Securely upload your pre-approval letters or required PDFs here.</p>
+        <div id="drop-zone" class="upload-area">
+            <p>Drag & Drop your PDF here or <strong>Browse Files</strong></p>
+            <input type="file" id="file-input" accept="application/pdf" style="display: none;">
+            <p id="file-name" style="margin-top: 1rem; color: var(--gold);"></p>
+        </div>
+        <button id="btn-upload" class="btn btn-outline" style="width: 100%; margin-top: 1rem; display: none;">Secure Upload <span class="spinner" style="border-color:#1A1A1A; border-top-color:transparent;"></span></button>
+    </section>
+
+    <!-- Footer -->
+    <footer style="background: var(--dark); color: var(--white); padding: 4rem 5%; text-align: center;">
+        <h2 style="font-family: var(--font-serif); margin-bottom: 1rem;">LUXE REALTY</h2>
+        <p style="color: var(--gray); margin-bottom: 2rem;">100 Luxury Way, Beverly Hills, CA 90210</p>
+        <p style="font-size: 0.8rem; color: var(--gray-text);">&copy; 2026 Luxe Realty. All Rights Reserved. Equal Housing Opportunity.</p>
+    </footer>
+
+    <!-- Sticky Mobile CTA -->
+    <a href="#consultation" class="sticky-cta">Book Consultation</a>
+
+    <!-- Listing Modal -->
+    <div class="modal-overlay" id="listing-modal">
+        <div class="modal-content">
+            <div class="modal-close" onclick="closeModal()">×</div>
+            
+            <div class="modal-gallery" id="modal-gallery">
+                <!-- Images injected here -->
+                <div class="gallery-nav">
+                    <button onclick="changeSlide(-1)">&#10094;</button>
+                    <button onclick="changeSlide(1)">&#10095;</button>
+                </div>
+            </div>
+
+            <div class="modal-info">
+                <h2 id="modal-title" style="text-align: left; margin-bottom: 0.5rem;"></h2>
+                <p id="modal-address" style="color: var(--gray-text); margin-bottom: 1rem;"></p>
+                <div class="card-meta" id="modal-meta" style="font-weight: 500; font-size: 1.1rem; color: var(--gold);"></div>
+                <p id="modal-desc" style="margin-bottom: 2rem;"></p>
+                
+                <h3 style="margin-bottom: 1rem; border-bottom: 1px solid var(--gray); padding-bottom: 0.5rem;">Request a Showing</h3>
+                <form id="form-showing">
+                    <input type="hidden" id="s-property">
+                    <div class="form-group"><input type="text" id="s-name" class="form-control" placeholder="Full Name" required></div>
+                    <div class="form-group"><input type="email" id="s-email" class="form-control" placeholder="Email Address" required></div>
+                    <div class="form-group"><input type="date" id="s-date" class="form-control" required></div>
+                    <button type="submit" class="btn btn-gold" style="width: 100%;">Schedule Showing <span class="spinner"></span></button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast">Action successful!</div>
+
+    <script>
+        /******************************************************************
+         * GOOGLE APPS SCRIPT BACKEND URL
+         * Replace this with your deployed Web App URL from Code.gs
+         ******************************************************************/
+        const GAS_WEB_APP_URL = "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE";
+
+        /******************************************************************
+         * LISTING DATA CONFIGURATION — EDIT YOUR LISTINGS HERE
+         * 
+         * HOW TO EDIT LISTINGS:
+         * 1. To change text: Edit the text inside the quotes below.
+         * 2. To change photos: Upload your new photos to your GitHub repository
+         *    inside the "/images/" folder. Then, update the filename below 
+         *    (e.g., change '/images/old-photo.jpg' to '/images/new-photo.jpg').
+         * 3. Adding a new listing: Copy one entire block from { to }, 
+         *    add a comma after the previous one, and paste.
+         ******************************************************************/
+        const LISTINGS = [
+            {
+                id: "prop_001",
+                title: "Modern Architectural Masterpiece",
+                price: "$12,500,000",
+                address: "944 Airole Way, Bel Air, CA",
+                beds: 6,
+                baths: 8,
+                sqft: "10,500",
+                description: "A triumph of modern architecture offering panoramic ocean and city views. Features include a zero-edge infinity pool, home theater, and a master wing with dual spa-like baths. Meticulously curated with imported Italian marble and smart home automation.",
+                coverImage: "https://images.unsplash.com/photo-1613490908592-fd5e23f114c5?auto=format&fit=crop&w=800&q=80", // Replace with '/images/cover1.jpg'
+                gallery: [
+                    "https://images.unsplash.com/photo-1613490908592-fd5e23f114c5?auto=format&fit=crop&w=1200&q=80", // Replace with '/images/prop1-1.jpg'
+                    "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1200&q=80",
+                    "https://images.unsplash.com/photo-1600607687931-cebf1da457af?auto=format&fit=crop&w=1200&q=80"
+                ]
+            },
+            {
+                id: "prop_002",
+                title: "Classic Hamptons Estate",
+                price: "$8,950,000",
+                address: "42 Further Lane, East Hampton, NY",
+                beds: 7,
+                baths: 9,
+                sqft: "8,200",
+                description: "Elegance redefined in this shingle-style estate south of the highway. Set on 2 pristine acres featuring a sunken tennis court, gunite pool, and a grand chef's kitchen. The perfect synthesis of historic charm and modern luxury.",
+                coverImage: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=800&q=80", // Replace with '/images/cover2.jpg'
+                gallery: [
+                    "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1200&q=80",
+                    "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80"
+                ]
+            },
+            {
+                id: "prop_003",
+                title: "Penthouse at the Crown",
+                price: "$18,200,000",
+                address: "157 W 57th St, New York, NY",
+                beds: 4,
+                baths: 5.5,
+                sqft: "5,400",
+                description: "Unrivaled views of Central Park from this sprawling sky mansion. Floor-to-ceiling windows, white oak flooring, and custom millwork throughout. Residents enjoy five-star hotel amenities and 24/7 white-glove concierge service.",
+                coverImage: "https://images.unsplash.com/photo-1600607687644-aac4c1566903?auto=format&fit=crop&w=800&q=80", // Replace with '/images/cover3.jpg'
+                gallery: [
+                    "https://images.unsplash.com/photo-1600607687644-aac4c1566903?auto=format&fit=crop&w=1200&q=80",
+                    "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1200&q=80"
+                ]
+            }
+        ];
+        /******************************************************************
+         * END OF CONFIGURATION
+         ******************************************************************/
+
+        // --- Render Listings ---
+        const grid = document.getElementById('listing-grid');
+        LISTINGS.forEach(prop => {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.onclick = () => openModal(prop);
+            card.innerHTML = `
+                <div class="card-img">
+                    <img src="${prop.coverImage}" alt="${prop.title}">
+                    <div class="card-price">${prop.price}</div>
+                </div>
+                <div class="card-body">
+                    <h3 class="card-title">${prop.title}</h3>
+                    <div class="card-meta">
+                        <span>${prop.beds} Beds</span> | 
+                        <span>${prop.baths} Baths</span> | 
+                        <span>${prop.sqft} SqFt</span>
+                    </div>
+                    <p style="color: var(--gray-text); font-size: 0.9rem;">${prop.address}</p>
+                </div>
+            `;
+            grid.appendChild(card);
+        });
+
+        // --- Modal & Gallery Logic ---
+        let currentSlide = 0;
+        let slideImages = [];
+
+        function openModal(prop) {
+            document.getElementById('modal-title').innerText = prop.title;
+            document.getElementById('modal-address').innerText = prop.address;
+            document.getElementById('modal-meta').innerText = `${prop.price} • ${prop.beds} Beds • ${prop.baths} Baths • ${prop.sqft} SqFt`;
+            document.getElementById('modal-desc').innerText = prop.description;
+            document.getElementById('s-property').value = prop.title + " (" + prop.id + ")";
+
+            const galleryContainer = document.getElementById('modal-gallery');
+            // clear old images
+            galleryContainer.querySelectorAll('img').forEach(img => img.remove());
+            
+            slideImages = prop.gallery;
+            currentSlide = 0;
+
+            slideImages.forEach((src, index) => {
+                const img = document.createElement('img');
+                img.src = src;
+                if(index === 0) img.classList.add('active');
+                galleryContainer.insertBefore(img, galleryContainer.querySelector('.gallery-nav'));
+            });
+
+            document.getElementById('listing-modal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('listing-modal').classList.remove('active');
+        }
+
+        function changeSlide(dir) {
+            const imgs = document.querySelectorAll('.modal-gallery img');
+            if(imgs.length === 0) return;
+            imgs[currentSlide].classList.remove('active');
+            currentSlide = (currentSlide + dir + imgs.length) % imgs.length;
+            imgs[currentSlide].classList.add('active');
+        }
+
+        // --- Form Handling & Fetch API ---
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 4000);
+        }
+
+        function toggleLoading(btnId, isLoading) {
+            const btn = document.querySelector(btnId);
+            if(isLoading) {
+                btn.classList.add('loading');
+                btn.disabled = true;
+            } else {
+                btn.classList.remove('loading');
+                btn.disabled = false;
+            }
+        }
+
+        // 1. Consultation Form
+        document.getElementById('form-consultation').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            toggleLoading('#form-consultation button', true);
+            const payload = {
+                action: 'submitConsultation',
+                name: document.getElementById('c-name').value,
+                email: document.getElementById('c-email').value,
+                phone: document.getElementById('c-phone').value,
+                notes: document.getElementById('c-notes').value
+            };
+
+            try {
+                const res = await fetch(GAS_WEB_APP_URL, {
+                    method: 'POST',
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if(data.status === 'success') {
+                    showToast('Consultation requested successfully.');
+                    e.target.reset();
+                } else throw new Error(data.message);
+            } catch (err) {
+                showToast('Error: Could not submit request. Is Web App URL set?');
+            }
+            toggleLoading('#form-consultation button', false);
+        });
+
+        // 2. Showing Form
+        document.getElementById('form-showing').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            toggleLoading('#form-showing button', true);
+            const payload = {
+                action: 'submitShowing',
+                property: document.getElementById('s-property').value,
+                name: document.getElementById('s-name').value,
+                email: document.getElementById('s-email').value,
+                date: document.getElementById('s-date').value
+            };
+
+            try {
+                const res = await fetch(GAS_WEB_APP_URL, {
+                    method: 'POST',
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if(data.status === 'success') {
+                    showToast('Showing requested! We will contact you shortly.');
+                    e.target.reset();
+                    closeModal();
+                } else throw new Error(data.message);
+            } catch (err) {
+                showToast('Error: Could not request showing.');
+            }
+            toggleLoading('#form-showing button', false);
+        });
+
+        // --- Drag & Drop PDF Upload ---
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('file-input');
+        const fileNameDisp = document.getElementById('file-name');
+        const btnUpload = document.getElementById('btn-upload');
+        let selectedFile = null;
+
+        dropZone.addEventListener('click', () => fileInput.click());
+        dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault(); dropZone.classList.remove('dragover');
+            handleFile(e.dataTransfer.files[0]);
+        });
+        fileInput.addEventListener('change', (e) => handleFile(e.target.files[0]));
+
+        function handleFile(file) {
+            if(!file) return;
+            if(file.type !== 'application/pdf') {
+                showToast('Error: Only PDF files are allowed.');
+                return;
+            }
+            selectedFile = file;
+            fileNameDisp.innerText = `Selected: ${file.name}`;
+            btnUpload.style.display = 'block';
+        }
+
+        btnUpload.addEventListener('click', () => {
+            if(!selectedFile) return;
+            toggleLoading('#btn-upload', true);
+            
+            const reader = new FileReader();
+            reader.onload = async function() {
+                // remove 'data:application/pdf;base64,' prefix
+                const base64Data = reader.result.split(',')[1]; 
+                const payload = {
+                    action: 'uploadPDF',
+                    filename: selectedFile.name,
+                    mimeType: selectedFile.type,
+                    data: base64Data
+                };
+
+                try {
+                    const res = await fetch(GAS_WEB_APP_URL, {
+                        method: 'POST',
+                        body: JSON.stringify(payload)
+                    });
+                    const data = await res.json();
+                    if(data.status === 'success') {
+                        showToast('Document uploaded successfully!');
+                        selectedFile = null;
+                        fileNameDisp.innerText = '';
+                        btnUpload.style.display = 'none';
+                    } else throw new Error(data.message);
+                } catch (err) {
+                    showToast('Upload failed.');
+                }
+                toggleLoading('#btn-upload', false);
+            };
+            reader.readAsDataURL(selectedFile);
+        });
+
+        // Mobile Menu Toggle
+        document.querySelector('.hamburger').addEventListener('click', () => {
+            const nav = document.querySelector('.nav-links');
+            nav.style.display = nav.style.display === 'flex' ? 'none' : 'flex';
+            nav.style.flexDirection = 'column';
+            nav.style.position = 'absolute';
+            nav.style.top = '100%';
+            nav.style.left = '0';
+            nav.style.width = '100%';
+            nav.style.background = '#fff';
+            nav.style.padding = '1rem';
+        });
+
+    </script>
+</body>
+</html>
